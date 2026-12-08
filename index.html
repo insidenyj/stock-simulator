@@ -1,0 +1,799 @@
+
+
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>美股模拟交易室</title>
+
+<style>
+
+:root{--bg:#0b1020;--panel:#141c2e;--panel2:#1b263b;--line:#29364d;--text:#edf2fa;--muted:#91a0b8;--green:#22c58b;--red:#f06b78;--blue:#6da9ff;--yellow:#f3c969}
+
+*{box-sizing:border-box}
+
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}
+
+header{padding:19px 16px 14px;border-bottom:1px solid var(--line);background:#10182a;position:sticky;top:0;z-index:5}
+
+.brand{font-size:19px;font-weight:800;letter-spacing:.5px}
+
+.brand span{color:var(--green)}
+
+.sub{color:var(--muted);font-size:11px;margin-top:5px}
+
+.wrap{max-width:1100px;margin:auto;padding:14px}
+
+.notice{background:#332c1c;color:#f5d990;border:1px solid #66532b;padding:10px 12px;border-radius:9px;font-size:12px;margin-bottom:14px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+
+.panel h2{font-size:14px;margin:0 0 13px}
+
+.muted{color:var(--muted)}
+
+.small{font-size:11px}
+
+.big{font-size:25px;font-weight:750;letter-spacing:-.5px}
+
+.green{color:var(--green)}
+
+.red{color:var(--red)}
+
+.blue{color:var(--blue)}
+
+.yellow{color:var(--yellow)}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+
+.stat{background:var(--panel2);border-radius:9px;padding:11px}
+
+.stat .label{font-size:11px;color:var(--muted);margin-bottom:7px}
+
+.stat .value{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+
+.tabs{display:flex;gap:7px;overflow:auto;margin:14px 0}
+
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 13px;border-radius:8px;white-space:nowrap}
+
+.tab.active{background:#193b39;border-color:#267d69;color:#7ce2bc}
+
+input,select{width:100%;background:#0d1525;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px;font-size:14px;outline:none}
+
+input:focus,select:focus{border-color:var(--blue)}
+
+label{display:block;font-size:11px;color:var(--muted);margin:11px 0 6px}
+
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 13px;font-weight:700;font-size:13px}
+
+.btn-green{background:var(--green);color:#06251c}
+
+.btn-red{background:var(--red);color:#310b12}
+
+.btn-blue{background:#315d9b;color:white}
+
+.btn-gray{background:#29364d;color:var(--text)}
+
+.btn-row{display:flex;gap:8px;margin-top:13px}
+
+.btn-row button{flex:1}
+
+.stock-list{display:flex;flex-direction:column;gap:7px;max-height:400px;overflow:auto}
+
+.stock{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:var(--panel2);border:1px solid transparent;border-radius:9px;cursor:pointer}
+
+.stock.selected{border-color:var(--blue);background:#1b2d48}
+
+.stock-name{font-weight:700}
+
+.stock-code{font-size:10px;color:var(--muted);margin-top:4px}
+
+.stock-price{text-align:right;font-weight:700}
+
+.stock-change{text-align:right;font-size:11px;margin-top:4px}
+
+.quote-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+
+.quote-name{font-size:17px;font-weight:800}
+
+.quote-code{font-size:11px;color:var(--muted);margin-top:4px}
+
+.quote-price{font-size:27px;font-weight:800;margin-top:17px}
+
+.quote-change{font-size:12px;margin-top:4px}
+
+.quote-info{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:17px}
+
+.info{background:var(--panel2);padding:10px;border-radius:8px}
+
+.info span{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
+
+.info strong{font-size:13px}
+
+.table-wrap{overflow-x:auto}
+
+table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}
+
+th{color:var(--muted);font-weight:500}
+
+.empty{text-align:center;color:var(--muted);padding:25px 8px}
+
+.hidden{display:none!important}
+
+.footer{text-align:center;color:var(--muted);font-size:10px;padding:25px 0}
+
+.message{padding:10px;border-radius:8px;margin-top:10px;font-size:12px;display:none}
+
+.message.ok{display:block;background:#12392f;color:#83e6bd}
+
+.message.err{display:block;background:#451e28;color:#ffabb4}
+
+.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+
+.section-title h2{margin:0}
+
+@media(max-width:650px){
+
+ .grid{grid-template-columns:1fr}
+
+ .wrap{padding:10px}
+
+ .big{font-size:22px}
+
+ header{padding:15px 12px}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+ <div class="brand">MARKET <span>SIMULATOR</span></div>
+
+ <div class="sub">美股模拟交易室 · PAPER TRADING</div>
+
+</header>
+
+<main class="wrap">
+
+ <div class="notice">模拟环境 · 所有价格均为虚构教学数据，不是实时行情。不会发生真实资金交易。</div>
+
+ <div class="panel">
+
+  <h2>账户总览</h2>
+
+  <div class="stats">
+
+   <div class="stat"><div class="label">可用现金 USD</div><div class="value" id="cash">$10,000.00</div></div>
+
+   <div class="stat"><div class="label">账户总资产</div><div class="value" id="total">$10,000.00</div></div>
+
+   <div class="stat"><div class="label">持仓市值</div><div class="value" id="marketValue">$0.00</div></div>
+
+   <div class="stat"><div class="label">总盈亏</div><div class="value" id="profit">$0.00</div></div>
+
+  </div>
+
+ </div>
+
+ <div class="tabs">
+
+  <button class="tab active" data-tab="market">行情与交易</button>
+
+  <button class="tab" data-tab="portfolio">我的持仓</button>
+
+  <button class="tab" data-tab="orders">订单记录</button>
+
+  <button class="tab" data-tab="dictionary">术语词典</button>
+
+ </div>
+
+ <section id="market" class="tab-page">
+
+  <div class="grid">
+
+   <div class="panel">
+
+    <div class="section-title"><h2>股票市场</h2><span class="small muted">模拟标的</span></div>
+
+    <input id="search" placeholder="搜索股票名称或代码">
+
+    <div class="stock-list" id="stockList" style="margin-top:10px"></div>
+
+   </div>
+
+   <div class="panel">
+
+    <h2>股票详情</h2>
+
+    <div id="quote">
+
+     <div class="empty">请选择一只股票</div>
+
+    </div>
+
+   </div>
+
+  </div>
+
+  <div class="grid" style="margin-top:12px">
+
+   <div class="panel">
+
+    <h2>下单交易</h2>
+
+    <div class="small muted">当前标的：<strong id="tradeName">尚未选择</strong></div>
+
+    <label>交易方向</label>
+
+    <select id="side">
+
+     <option value="buy">买入 BUY</option>
+
+     <option value="sell">卖出 SELL</option>
+
+    </select>
+
+    <label>订单类型</label>
+
+    <select id="orderType">
+
+     <option value="market">市价单 Market Order</option>
+
+     <option value="limit">限价单 Limit Order</option>
+
+    </select>
+
+    <label>数量（股）</label>
+
+    <input id="quantity" type="number" min="1" step="1" value="1">
+
+    <div id="limitBox" class="hidden">
+
+     <label>限价（美元）</label>
+
+     <input id="limitPrice" type="number" min="0.01" step="0.01" placeholder="输入你接受的价格">
+
+    </div>
+
+    <div class="info" style="margin-top:13px">
+
+     <span>预计交易金额（不含费用）</span>
+
+     <strong id="estimate">$0.00</strong>
+
+     <div class="small muted" style="margin-top:5px" id="estimateNote">请选择股票</div>
+
+    </div>
+
+    <div class="btn-row">
+
+     <button class="btn-green" id="buyBtn">买入</button>
+
+     <button class="btn-red" id="sellBtn">卖出</button>
+
+    </div>
+
+    <div id="tradeMessage" class="message"></div>
+
+   </div>
+
+   <div class="panel">
+
+    <h2>模拟市场控制</h2>
+
+    <p class="small muted">模拟价格不会自动代表真实市场。点击按钮后，系统会轻微改变教学报价，并检查是否有符合条件的限价订单。</p>
+
+    <button class="btn-blue" id="refreshMarket" style="width:100%;margin-top:10px">刷新模拟行情</button>
+
+    <div class="info" style="margin-top:12px">
+
+     <span>交易规则</span>
+
+     <strong>买入参考 Ask · 卖出参考 Bid</strong>
+
+     <p class="small muted">买卖价差会影响成交价格。模拟交易不收手续费。</p>
+
+    </div>
+
+    <button class="btn-gray" id="reset" style="width:100%;margin-top:12px">重置模拟账户</button>
+
+   </div>
+
+  </div>
+
+ </section>
+
+ <section id="portfolio" class="tab-page hidden">
+
+  <div class="panel">
+
+   <div class="section-title"><h2>我的持仓</h2><span class="small muted">当前模拟账户</span></div>
+
+   <div class="table-wrap"><table>
+
+    <thead><tr><th>股票</th><th>数量</th><th>平均成本</th><th>当前价</th><th>持仓市值</th><th>浮动盈亏</th></tr></thead>
+
+    <tbody id="positions"></tbody>
+
+   </table></div>
+
+  </div>
+
+ </section>
+
+ <section id="orders" class="tab-page hidden">
+
+  <div class="panel">
+
+   <h2>未成交限价订单</h2>
+
+   <div class="table-wrap"><table>
+
+    <thead><tr><th>股票</th><th>方向</th><th>数量</th><th>限价</th><th>状态</th><th>操作</th></tr></thead>
+
+    <tbody id="pendingOrders"></tbody>
+
+   </table></div>
+
+  </div>
+
+  <div class="panel" style="margin-top:12px">
+
+   <h2>成交记录</h2>
+
+   <div class="table-wrap"><table>
+
+    <thead><tr><th>时间</th><th>股票</th><th>方向</th><th>数量</th><th>成交价</th><th>金额</th></tr></thead>
+
+    <tbody id="history"></tbody>
+
+   </table></div>
+
+  </div>
+
+ </section>
+
+ <section id="dictionary" class="tab-page hidden">
+
+  <div class="panel">
+
+   <h2>美股新手术语词典</h2>
+
+   <div id="terms"></div>
+
+  </div>
+
+ </section>
+
+ <div class="footer">MARKET SIMULATOR · 教学用途 · 不构成投资建议</div>
+
+</main>
+
+<script>
+
+const initialStocks=[
+
+ {code:"AAPL",name:"蛋小黄的苹果",company:"Apple Inc.",price:230.00,spread:.04},
+
+ {code:"MSFT",name:"蛋小黑的微软",company:"Microsoft Corp.",price:425.00,spread:.06},
+
+ {code:"NVDA",name:"蛋小蓝的英伟达",company:"NVIDIA Corp.",price:145.00,spread:.05},
+
+ {code:"TSLA",name:"蛋小红的特斯拉",company:"Tesla Inc.",price:340.00,spread:.08},
+
+ {code:"AMZN",name:"蛋小紫的亚马逊",company:"Amazon.com Inc.",price:225.00,spread:.05},
+
+ {code:"GOOGL",name:"蛋小绿的谷歌",company:"Alphabet Inc.",price:190.00,spread:.05},
+
+ {code:"META",name:"蛋小橙的Meta",company:"Meta Platforms",price:610.00,spread:.08},
+
+ {code:"NFLX",name:"蛋小粉的奈飞",company:"Netflix Inc.",price:920.00,spread:.10},
+
+ {code:"SPY",name:"蛋小黄的标普500",company:"SPDR S&P 500 ETF",price:600.00,spread:.03},
+
+ {code:"QQQ",name:"蛋小蓝的纳斯达克100",company:"Invesco QQQ ETF",price:520.00,spread:.03},
+
+ {code:"IWM",name:"蛋小黑的罗素2000",company:"iShares Russell 2000 ETF",price:220.00,spread:.03},
+
+ {code:"DIA",name:"蛋小红的道琼斯",company:"SPDR Dow Jones ETF",price:440.00,spread:.03}
+
+];
+
+const defaults=()=>({
+
+ cash:10000,
+
+ stocks:initialStocks.map(s=>({...s})),
+
+ positions:{},
+
+ history:[],
+
+ pending:[],
+
+ realized:0,
+
+ selected:"AAPL"
+
+});
+
+let state;
+
+try{
+
+ const saved=localStorage.getItem("market_simulator_v1");
+
+ state=saved?JSON.parse(saved):defaults();
+
+ if(!state.stocks||!state.positions)state=defaults();
+
+}catch(e){state=defaults()}
+
+const $=id=>document.getElementById(id);
+
+const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+const getStock=code=>state.stocks.find(s=>s.code===code);
+
+const bid=s=>s.price-s.spread/2;
+
+const ask=s=>s.price+s.spread/2;
+
+function save(){localStorage.setItem("market_simulator_v1",JSON.stringify(state))}
+
+function totalValue(){
+
+ return Object.entries(state.positions).reduce((sum,[code,p])=>sum+p.qty*getStock(code).price,0)
+
+}
+
+function unrealized(){
+
+ return Object.entries(state.positions).reduce((sum,[code,p])=>sum+(getStock(code).price-p.avg)*p.qty,0)
+
+}
+
+function render(){
+
+ $("cash").textContent=money(state.cash);
+
+ $("marketValue").textContent=money(totalValue());
+
+ $("total").textContent=money(state.cash+totalValue());
+
+ const pl=state.realized+unrealized();
+
+ $("profit").textContent=money(pl);
+
+ $("profit").className="value "+(pl>=0?"green":"red");
+
+ renderStocks();renderQuote();renderPositions();renderHistory();renderPending();renderEstimate();
+
+ save();
+
+}
+
+function renderStocks(){
+
+ const q=$("search").value.toLowerCase();
+
+ $("stockList").innerHTML=state.stocks.filter(s=>(s.code+s.name+s.company).toLowerCase().includes(q)).map(s=>{
+
+ const change=((s.price-s.initialPrice||0)/ (s.initialPrice||s.price))*100;
+
+ return `<div class="stock ${state.selected===s.code?"selected":""}" data-code="${s.code}">
+
+ <div><div class="stock-name">${s.name}</div><div class="stock-code">${s.code} · ${s.company}</div></div>
+
+ <div><div class="stock-price">${money(s.price)}</div><div class="stock-change muted">Bid ${money(bid(s))} / Ask ${money(ask(s))}</div></div>
+
+ </div>`;
+
+ }).join("")||'<div class="empty">没有找到相关股票</div>';
+
+ document.querySelectorAll(".stock").forEach(el=>el.onclick=()=>{
+
+ state.selected=el.dataset.code;render();
+
+ });
+
+}
+
+function renderQuote(){
+
+ const s=getStock(state.selected);
+
+ if(!s)return;
+
+ $("tradeName").textContent=s.name+" ("+s.code+")";
+
+ $("quote").innerHTML=`
+
+ <div class="quote-head"><div><div class="quote-name">${s.name}</div><div class="quote-code">${s.code} · ${s.company}</div></div><span class="badge blue">模拟行情</span></div>
+
+ <div class="quote-price">${money(s.price)}</div>
+
+ <div class="quote-change muted">中间参考价 · 教学数据</div>
+
+ <div class="quote-info">
+
+ <div class="info"><span>Bid 买方最高报价</span><strong>${money(bid(s))}</strong></div>
+
+ <div class="info"><span>Ask 卖方最低报价</span><strong>${money(ask(s))}</strong></div>
+
+ <div class="info"><span>Spread 买卖价差</span><strong>${money(s.spread)}</strong></div>
+
+ <div class="info"><span>公司 / 基金</span><strong>${s.company}</strong></div>
+
+ </div>`;
+
+}
+
+function renderPositions(){
+
+ const rows=Object.entries(state.positions).filter(([c,p])=>p.qty>0).map(([c,p])=>{
+
+ const s=getStock(c),v=p.qty*s.price,pl=(s.price-p.avg)*p.qty;
+
+ return `<tr><td>${s.name}<br><span class="muted">${c}</span></td><td>${p.qty}</td><td>${money(p.avg)}</td><td>${money(s.price)}</td><td>${money(v)}</td><td class="${pl>=0?"green":"red"}">${money(pl)}</td></tr>`;
+
+ }).join("");
+
+ $("positions").innerHTML=rows||'<tr><td colspan="6" class="empty">目前没有持仓</td></tr>';
+
+}
+
+function renderHistory(){
+
+ $("history").innerHTML=state.history.slice().reverse().map(h=>`<tr><td>${h.time}</td><td>${h.name}<br><span class="muted">${h.code}</span></td><td class="${h.side==="买入"?"green":"red"}">${h.side}</td><td>${h.qty}</td><td>${money(h.price)}</td><td>${money(h.qty*h.price)}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">暂无成交记录</td></tr>';
+
+}
+
+function renderPending(){
+
+ $("pendingOrders").innerHTML=state.pending.map(o=>`<tr><td>${o.name}<br><span class="muted">${o.code}</span></td><td>${o.side==="buy"?"买入":"卖出"}</td><td>${o.qty}</td><td>${money(o.limit)}</td><td class="yellow">等待成交</td><td><button class="btn-gray cancel" data-id="${o.id}">取消</button></td></tr>`).join("")||'<tr><td colspan="6" class="empty">没有等待中的订单</td></tr>';
+
+ document.querySelectorAll(".cancel").forEach(b=>b.onclick=()=>{
+
+ state.pending=state.pending.filter(o=>o.id!==b.dataset.id);render();
+
+ });
+
+}
+
+function renderEstimate(){
+
+ const s=getStock(state.selected);if(!s)return;
+
+ const qty=Math.max(0,Number($("quantity").value)||0);
+
+ const side=$("side").value,type=$("orderType").value;
+
+ const price=type==="limit"?(Number($("limitPrice").value)||0):(side==="buy"?ask(s):bid(s));
+
+ $("estimate").textContent=money(qty*price);
+
+ $("estimateNote").textContent=type==="market"?"按当前模拟买卖报价估算":"按你输入的限价估算；不代表一定成交";
+
+ $("limitBox").classList.toggle("hidden",type!=="limit");
+
+}
+
+function message(text,ok){
+
+ const el=$("tradeMessage");el.textContent=text;el.className="message "+(ok?"ok":"err");
+
+}
+
+function fillOrder(side,code,qty,price){
+
+ const s=getStock(code),p=state.positions[code]||{qty:0,avg:0};
+
+ const amount=qty*price;
+
+ if(side==="buy"){
+
+  if(state.cash+0.00001<amount)return false;
+
+  const newQty=p.qty+qty;
+
+  p.avg=(p.qty*p.avg+amount)/newQty;p.qty=newQty;
+
+  state.cash-=amount;
+
+ }else{
+
+  if(p.qty<qty)return false;
+
+  state.cash+=amount;
+
+  state.realized+=(price-p.avg)*qty;
+
+  p.qty-=qty;
+
+  if(p.qty===0)p.avg=0;
+
+ }
+
+ state.positions[code]=p;
+
+ state.history.push({time:new Date().toLocaleString(),code,name:s.name,side:side==="buy"?"买入":"卖出",qty,price});
+
+ return true;
+
+}
+
+function submit(side){
+
+ const s=getStock(state.selected);
+
+ const qty=Number($("quantity").value);
+
+ if(!s)return message("请先选择一只股票",false);
+
+ if(!Number.isInteger(qty)||qty<=0)return message("请输入大于零的整数股数",false);
+
+ const type=$("orderType").value;
+
+ if(type==="market"){
+
+  const price=side==="buy"?ask(s):bid(s);
+
+  if(side==="buy"&&state.cash<qty*price)return message("现金不足，无法完成买入",false);
+
+  if(side==="sell"&&(!state.positions[s.code]||state.positions[s.code].qty<qty))return message("持仓数量不足，无法卖出",false);
+
+  fillOrder(side,s.code,qty,price);
+
+  render();message("订单已成交："+(side==="buy"?"买入":"卖出")+" "+qty+" 股，成交价 "+money(price),true);
+
+ }else{
+
+  const limit=Number($("limitPrice").value);
+
+  if(!Number.isFinite(limit)||limit<=0)return message("请输入有效的限价",false);
+
+  if(side==="buy"&&state.cash<qty*limit)return message("可用现金不足以覆盖这笔限价订单",false);
+
+  if(side==="sell"&&(!state.positions[s.code]||state.positions[s.code].qty<qty))return message("当前持仓不足",false);
+
+  state.pending.push({id:String(Date.now())+Math.random(),code:s.code,name:s.name,side,qty,limit});
+
+  render();message("限价订单已提交，正在等待符合条件的报价。",true);
+
+ }
+
+}
+
+function checkPending(){
+
+ const remaining=[];
+
+ let count=0;
+
+ for(const o of state.pending){
+
+  const s=getStock(o.code);
+
+  const executable=o.side==="buy"?ask(s)<=o.limit:bid(s)>=o.limit;
+
+  if(executable&&fillOrder(o.side,o.code,o.qty,o.side==="buy"?ask(s):bid(s)))count++;
+
+  else remaining.push(o);
+
+ }
+
+ state.pending=remaining;
+
+ render();
+
+ if(count)alert("有 "+count+" 笔限价订单已成交。");
+
+}
+
+function refreshPrices(){
+
+ state.stocks.forEach(s=>{
+
+  const movement=(Math.random()-.5)*s.price*.012;
+
+  s.price=Math.max(.5,Math.round((s.price+movement)*100)/100);
+
+ });
+
+ checkPending();
+
+}
+
+const terms=[
+
+ ["股票（Stock）","代表上市公司的一小部分所有权。买入股票，就拥有公司的一小部分权益。"],
+
+ ["股票代码（Ticker）","股票在交易市场中的简称，例如苹果公司的 AAPL。"],
+
+ ["交易所（Exchange）","股票买卖发生的市场，例如 NASDAQ 和 NYSE。"],
+
+ ["指数（Index）","用来观察一组股票整体表现的指标，例如标普500。"],
+
+ ["ETF","交易所交易基金，通常持有一篮子股票或其他资产，可以像股票一样买卖。"],
+
+ ["市价单（Market Order）","优先追求尽快成交，不保证具体成交价格。"],
+
+ ["限价单（Limit Order）","自己设定愿意接受的价格，达到条件也不保证一定成交。"],
+
+ ["Bid","买方愿意支付的最高价格。"],
+
+ ["Ask","卖方愿意接受的最低价格。"],
+
+ ["Spread","买卖价差，计算方法是 Ask 减去 Bid。"],
+
+ ["成交量（Volume）","某段时间内成交的股票数量。"],
+
+ ["持仓（Position）","当前账户持有的股票数量和成本。"],
+
+ ["浮动盈亏","按当前价格估算的持仓盈亏，尚未卖出时并未最终实现。"],
+
+ ["已实现盈亏","卖出股票后，实际产生的盈利或亏损。"]
+
+];
+
+$("terms").innerHTML=terms.map(t=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>${t[0]}</strong><p class="muted small" style="line-height:1.7;margin:6px 0 0">${t[1]}</p></div>`).join("");
+
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+
+ document.querySelectorAll(".tab-page").forEach(x=>x.classList.add("hidden"));
+
+ b.classList.add("active");$(b.dataset.tab).classList.remove("hidden");
+
+});
+
+$("search").oninput=renderStocks;
+
+$("quantity").oninput=renderEstimate;
+
+$("limitPrice").oninput=renderEstimate;
+
+$("side").onchange=renderEstimate;
+
+$("orderType").onchange=renderEstimate;
+
+$("buyBtn").onclick=()=>submit("buy");
+
+$("sellBtn").onclick=()=>submit("sell");
+
+$("refreshMarket").onclick=refreshPrices;
+
+$("reset").onclick=()=>{
+
+ if(confirm("确定重置账户吗？所有持仓、订单和成交记录都会清空。")){
+
+  state=defaults();render();message("账户已重置",true);
+
+ }
+
+};
+
+render();
+
+</script>
+
+</body>
+
+</html>
